@@ -4,6 +4,10 @@
 
 A small, production-minded monitoring stack you can bring up in about five minutes with Docker Compose. It collects host and container metrics, shows them on two ready-made dashboards, and sends alerts through Alertmanager.
 
+## Who this is for
+
+Teams that run services on Docker hosts or small clusters and want visibility fast: CPU, memory, disk and per-container usage on a dashboard, plus alerts before users notice a problem. A typical engagement starts from this baseline and is adapted to your services.
+
 ## What you get
 
 | Component | Purpose |
@@ -26,7 +30,8 @@ flowchart LR
   U[You] --> G
 ```
 
-## Quick start
+<details>
+<summary><b>Run it yourself (about 5 minutes)</b></summary>
 
 ```bash
 git clone https://github.com/panos270888/cloud-devops-samples.git
@@ -41,6 +46,8 @@ Open (bound to localhost only):
 - Alertmanager: http://localhost:9093
 
 Stop and clean up: `docker compose down` (add `-v` to remove stored data).
+
+</details>
 
 ## Dashboards
 
@@ -60,7 +67,8 @@ Stop and clean up: `docker compose down` (add `-v` to remove stored data).
 - Convert thresholds into SLO-based alerts with an on-call routing policy.
 - Optionally move the deployment to Terraform + CI, or to Kubernetes with the kube-prometheus-stack.
 
-## Layout
+<details>
+<summary><b>Repository layout</b></summary>
 
 ```
 docker-compose.yml
@@ -71,6 +79,8 @@ grafana/
   provisioning/    datasources + dashboard provider
   dashboards/      host-overview.json, containers-overview.json
 ```
+
+</details>
 
 ## Status
 
