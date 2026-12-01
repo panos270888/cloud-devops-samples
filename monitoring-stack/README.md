@@ -29,8 +29,8 @@ flowchart LR
 ## Quick start
 
 ```bash
-git clone <this repository>
-cd monitoring-stack
+git clone https://github.com/panos270888/cloud-devops-samples.git
+cd cloud-devops-samples/monitoring-stack
 cp .env.example .env          # then set GRAFANA_ADMIN_PASSWORD to something strong
 docker compose up -d
 ```
