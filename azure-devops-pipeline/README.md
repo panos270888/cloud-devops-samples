@@ -17,6 +17,12 @@ Good practices included:
 - Job timeouts, deployment jobs with environments (deployment history per environment)
 - The deploy step is a placeholder (`echo`); in a real project it targets Azure Container Apps, AKS or App Service with a service connection
 
+## Pipeline run
+
+A successful run: build and test (3 jobs, tests published), deploy to dev, then deploy to prod after the approval check.
+
+![Azure Pipelines run](docs/azure-pipelines-run.png)
+
 ## Files
 ```
 azure-devops-pipeline/
