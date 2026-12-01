@@ -1,0 +1,27 @@
+# Replace the placeholder receivers below with your own Slack webhook or SMTP settings.
+# Secrets belong in your own environment or secret store, never in this file.
+route:
+  receiver: default
+  group_by: [alertname, instance]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: default
+      repeat_interval: 1h
+
+receivers:
+  - name: default
+    # Example: Slack (uncomment and use a webhook URL from your own Slack workspace)
+    # slack_configs:
+    #   - api_url_file: /etc/alertmanager/slack_webhook_url
+    #     channel: "#alerts"
+    #     send_resolved: true
+    # Example: email
+    # email_configs:
+    #   - to: you@example.com
+    #     from: alerts@example.com
+    #     smarthost: smtp.example.com:587
+    #     auth_username: alerts@example.com
+    #     auth_password_file: /etc/alertmanager/smtp_password
