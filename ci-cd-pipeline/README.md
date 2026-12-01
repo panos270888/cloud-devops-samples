@@ -19,6 +19,12 @@ Teams whose GitHub Actions runs are slow or expensive and want a pipeline that o
 
 Workflow file: [`.github/workflows/ci-cd-pipeline.yml`](../.github/workflows/ci-cd-pipeline.yml)
 
+## Pipeline run
+
+A successful run: lint and tests on two Python versions, then the Docker build and container smoke test (about 50 seconds in total).
+
+![GitHub Actions run](docs/github-actions-run.png)
+
 ## Layout
 ```
 ci-cd-pipeline/
