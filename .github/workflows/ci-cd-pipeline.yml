@@ -1,0 +1,71 @@
+name: ci-cd-pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ci-cd-pipeline/**"
+      - ".github/workflows/ci-cd-pipeline.yml"
+  pull_request:
+    paths:
+      - "ci-cd-pipeline/**"
+      - ".github/workflows/ci-cd-pipeline.yml"
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch: fewer billed minutes
+concurrency:
+  group: ci-cd-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ci-cd-pipeline
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: ci-cd-pipeline/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests
+        run: pytest -q
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image (layer cache kept between runs)
+        uses: docker/build-push-action@v6
+        with:
+          context: ci-cd-pipeline
+          push: false
+          load: true
+          tags: demo-api:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test the container
+        run: |
+          docker run -d --name api -p 8000:8000 demo-api:${{ github.sha }}
+          for i in $(seq 1 15); do
+            curl -fs http://127.0.0.1:8000/health && exit 0
+            sleep 1
+          done
+          docker logs api
+          exit 1
