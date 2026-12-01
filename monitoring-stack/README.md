@@ -14,7 +14,7 @@ Teams that run services on Docker hosts or small clusters and want visibility fa
 |---|---|
 | **Prometheus** | Scrapes and stores metrics, evaluates alert rules |
 | **node-exporter** | Host metrics (CPU, memory, disk, network, load) |
-| **cAdvisor** | Per-container metrics (CPU, memory, network) |
+| **cAdvisor** | Per-container metrics (CPU, memory) |
 | **Alertmanager** | Groups and routes alerts (Slack or email, templates included) |
 | **Grafana** | Dashboards, provisioned automatically (datasource and two dashboards) |
 
@@ -54,7 +54,7 @@ Stop and clean up: `docker compose down` (add `-v` to remove stored data).
 ## Dashboards
 
 - **Host overview:** CPU, memory, root disk, uptime, network, disk I/O, load, scrape targets.
-- **Containers overview:** running containers, CPU and memory in total and per container, network per container.
+- **Containers overview:** running containers, CPU and memory in total and per container.
 
 ## Alerts included
 
