@@ -1,0 +1,39 @@
+parameters:
+  - name: appDir
+    type: string
+  - name: pythonVersion
+    type: string
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: ${{ parameters.pythonVersion }}
+    displayName: Use Python ${{ parameters.pythonVersion }}
+
+  # Cache pip downloads, keyed on the requirements file: fewer billed minutes
+  - task: Cache@2
+    inputs:
+      key: 'pip | "$(Agent.OS)" | "${{ parameters.pythonVersion }}" | ${{ parameters.appDir }}/requirements-dev.txt'
+      restoreKeys: |
+        pip | "$(Agent.OS)" | "${{ parameters.pythonVersion }}"
+      path: $(PIP_CACHE_DIR)
+    displayName: Cache pip
+
+  - script: pip install -r requirements-dev.txt
+    workingDirectory: ${{ parameters.appDir }}
+    displayName: Install dependencies
+
+  - script: ruff check .
+    workingDirectory: ${{ parameters.appDir }}
+    displayName: Lint
+
+  - script: pytest -q --junitxml=$(Build.ArtifactStagingDirectory)/test-results.xml
+    workingDirectory: ${{ parameters.appDir }}
+    displayName: Unit tests
+
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFiles: $(Build.ArtifactStagingDirectory)/test-results.xml
+      testRunTitle: Python ${{ parameters.pythonVersion }}
+    displayName: Publish test results

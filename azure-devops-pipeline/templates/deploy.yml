@@ -1,0 +1,9 @@
+parameters:
+  - name: environmentName
+    type: string
+
+steps:
+  # Placeholder for a real deployment (Azure Container Apps, AKS, App Service, ...)
+  - script: |
+      echo "Deploying demo-api build $(Build.BuildId) to ${{ parameters.environmentName }}"
+    displayName: Deploy to ${{ parameters.environmentName }}

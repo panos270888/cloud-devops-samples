@@ -1,0 +1,93 @@
+# Multi-stage Azure DevOps pipeline for the Flask API in ../ci-cd-pipeline
+# Build (lint, tests, image) -> Deploy to dev -> Deploy to prod (manual approval)
+
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - ci-cd-pipeline
+      - azure-devops-pipeline
+
+pr:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - ci-cd-pipeline
+      - azure-devops-pipeline
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  appDir: ci-cd-pipeline
+  imageName: demo-api
+  PIP_CACHE_DIR: $(Pipeline.Workspace)/.pip
+
+stages:
+  - stage: Build
+    displayName: Build and test
+    jobs:
+      - job: Test
+        displayName: Lint and unit tests (Python $(pythonVersion))
+        timeoutInMinutes: 10
+        strategy:
+          matrix:
+            py311:
+              pythonVersion: "3.11"
+            py312:
+              pythonVersion: "3.12"
+        steps:
+          - template: templates/python-test.yml
+            parameters:
+              appDir: ci-cd-pipeline
+              pythonVersion: $(pythonVersion)
+
+      - job: Image
+        displayName: Build container image and smoke test
+        dependsOn: Test
+        timeoutInMinutes: 15
+        steps:
+          - script: docker build -t $(imageName):$(Build.BuildId) $(appDir)
+            displayName: Build image
+          - script: |
+              docker run -d --name api -p 8000:8000 $(imageName):$(Build.BuildId)
+              for i in $(seq 1 15); do
+                curl -fs http://127.0.0.1:8000/health && exit 0
+                sleep 1
+              done
+              docker logs api
+              exit 1
+            displayName: Smoke test the container
+
+  - stage: DeployDev
+    displayName: Deploy to dev
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Dev
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: templates/deploy.yml
+                  parameters:
+                    environmentName: dev
+
+  - stage: DeployProd
+    displayName: Deploy to prod
+    dependsOn: DeployDev
+    condition: succeeded()
+    jobs:
+      - deployment: Prod
+        # The "prod" environment has an approval check (Pipelines > Environments > prod > Approvals and checks)
+        environment: prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: templates/deploy.yml
+                  parameters:
+                    environmentName: prod
