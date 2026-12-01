@@ -30,6 +30,20 @@ flowchart LR
   U[You] --> G
 ```
 
+## Screenshots
+
+Host overview (Grafana):
+
+![Host overview](docs/grafana-host-overview.png)
+
+Containers overview (Grafana):
+
+![Containers overview](docs/grafana-containers-overview.png)
+
+All scrape targets healthy (Prometheus):
+
+![Prometheus targets](docs/prometheus-targets.png)
+
 <details>
 <summary><b>Run it yourself (about 5 minutes)</b></summary>
 
@@ -86,7 +100,7 @@ grafana/
 
 ## Status
 
-Configuration files were checked for syntax (YAML, JSON, `docker compose config`). The images are pinned to specific versions. Screenshots of the running stack are added in `docs/` once the stack has been run on a Docker host.
+Configuration files were checked for syntax (YAML, JSON, `docker compose config`). The images are pinned to specific versions. The stack was run end to end on Docker Desktop (macOS); the screenshots above come from that run.
 
 ## License
 
