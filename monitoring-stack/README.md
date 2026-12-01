@@ -40,7 +40,7 @@ cp .env.example .env          # then set GRAFANA_ADMIN_PASSWORD to something str
 docker compose up -d
 ```
 
-On Docker Desktop (macOS or Windows) the host metrics describe the Docker virtual machine, not the laptop itself. On a Linux server they describe the server.
+On Docker Desktop (macOS or Windows) the host metrics describe the Docker virtual machine, not the laptop itself, and containers appear by their short ID because cAdvisor cannot always resolve names there. On a Linux server the metrics describe the server itself.
 
 Open (bound to localhost only):
 - Grafana: http://localhost:3000 (dashboards are in the **Monitoring** folder)

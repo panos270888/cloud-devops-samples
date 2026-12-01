@@ -26,7 +26,7 @@ groups:
           description: "Memory usage has been above 90% for 10 minutes (now {{ $value | printf \"%.0f\" }}%)."
 
       - alert: DiskSpaceLow
-        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 15
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|rootfs|devtmpfs|ramfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|rootfs|devtmpfs|ramfs"}) * 100 < 15
         for: 10m
         labels: {severity: warning}
         annotations:
@@ -36,17 +36,17 @@ groups:
   - name: containers
     rules:
       - alert: ContainerHighMemory
-        expr: (container_memory_working_set_bytes{name!=""} / container_spec_memory_limit_bytes{name!=""} > 0) * 100 > 90
+        expr: (container_memory_working_set_bytes{id=~"/docker/[0-9a-f]{64}"} / container_spec_memory_limit_bytes{id=~"/docker/[0-9a-f]{64}"} > 0) * 100 > 90
         for: 5m
         labels: {severity: warning}
         annotations:
-          summary: "Container {{ $labels.name }} is near its memory limit"
+          summary: "Container {{ $labels.id }} is near its memory limit"
           description: "Using more than 90% of its memory limit for 5 minutes."
 
       - alert: ContainerRestarting
-        expr: changes(container_start_time_seconds{name!=""}[15m]) > 2
+        expr: changes(container_start_time_seconds{id=~"/docker/[0-9a-f]{64}"}[15m]) > 2
         for: 0m
         labels: {severity: warning}
         annotations:
-          summary: "Container {{ $labels.name }} is restarting repeatedly"
+          summary: "Container {{ $labels.id }} is restarting repeatedly"
           description: "More than 2 restarts in the last 15 minutes."

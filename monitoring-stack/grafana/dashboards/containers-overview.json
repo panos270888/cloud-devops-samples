@@ -6,7 +6,7 @@
   "editable": true,
   "refresh": "30s",
   "time": {
-    "from": "now-3h",
+    "from": "now-30m",
     "to": "now"
   },
   "tags": [
@@ -40,14 +40,18 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(container_last_seen{name!=\"\"})",
+          "expr": "count(container_last_seen{id=~\"/docker/[0-9a-f]{64}\"})",
           "legendFormat": "Containers",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -83,14 +87,18 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(container_cpu_usage_seconds_total{name!=\"\"}[5m])) * 100",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{id=~\"/docker/[0-9a-f]{64}\"}[5m])) * 100",
           "legendFormat": "CPU %",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -126,14 +134,18 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(container_memory_working_set_bytes{name!=\"\"})",
+          "expr": "sum(container_memory_working_set_bytes{id=~\"/docker/[0-9a-f]{64}\"})",
           "legendFormat": "Memory",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "bytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -169,8 +181,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m])) * 100",
-          "legendFormat": "{{name}}",
+          "expr": "label_replace(sum by (id) (rate(container_cpu_usage_seconds_total{id=~\"/docker/[0-9a-f]{64}\"}[5m])) * 100, \"container\", \"$1\", \"id\", \"/docker/([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}}",
           "refId": "A"
         }
       ],
@@ -210,8 +222,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (name) (container_memory_working_set_bytes{name!=\"\"})",
-          "legendFormat": "{{name}}",
+          "expr": "label_replace(sum by (id) (container_memory_working_set_bytes{id=~\"/docker/[0-9a-f]{64}\"}), \"container\", \"$1\", \"id\", \"/docker/([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}}",
           "refId": "A"
         }
       ],
@@ -251,8 +263,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (name) (rate(container_network_receive_bytes_total{name!=\"\"}[5m]))",
-          "legendFormat": "{{name}}",
+          "expr": "label_replace(sum by (id) (rate(container_network_receive_bytes_total{id=~\"/docker/[0-9a-f]{64}\"}[5m])), \"container\", \"$1\", \"id\", \"/docker/([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}}",
           "refId": "A"
         }
       ],
@@ -292,8 +304,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{name!=\"\"}[5m]))",
-          "legendFormat": "{{name}}",
+          "expr": "label_replace(sum by (id) (rate(container_network_transmit_bytes_total{id=~\"/docker/[0-9a-f]{64}\"}[5m])), \"container\", \"$1\", \"id\", \"/docker/([0-9a-f]{12}).*\")",
+          "legendFormat": "{{container}}",
           "refId": "A"
         }
       ],
