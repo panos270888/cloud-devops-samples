@@ -26,7 +26,7 @@ groups:
           description: "Memory usage has been above 90% for 10 minutes (now {{ $value | printf \"%.0f\" }}%)."
 
       - alert: DiskSpaceLow
-        expr: ((node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|rootfs|devtmpfs|ramfs|erofs|iso9660|cd9660"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|rootfs|devtmpfs|ramfs|erofs|iso9660|cd9660"}) * 100 < 15) and on(instance, device, mountpoint, fstype) node_filesystem_readonly == 0 and on(instance, device, mountpoint, fstype) node_filesystem_size_bytes > 1e9
+        expr: ((node_filesystem_avail_bytes{fstype=~"ext[234]|xfs|btrfs|zfs"} / node_filesystem_size_bytes{fstype=~"ext[234]|xfs|btrfs|zfs"}) * 100 < 15) and on(instance, device, mountpoint, fstype) node_filesystem_readonly == 0 and on(instance, device, mountpoint, fstype) node_filesystem_size_bytes > 1e9
         for: 10m
         labels: {severity: warning}
         annotations:

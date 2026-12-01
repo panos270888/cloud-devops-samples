@@ -147,7 +147,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Disk used (fullest filesystem)",
+      "title": "Disk used (fullest disk)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -164,7 +164,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(((1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs|rootfs|devtmpfs|ramfs|erofs|iso9660|cd9660\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs|rootfs|devtmpfs|ramfs|erofs|iso9660|cd9660\"}) * 100) and on(instance, device, mountpoint, fstype) node_filesystem_readonly == 0 and on(instance, device, mountpoint, fstype) node_filesystem_size_bytes > 1e9)",
+          "expr": "max(((1 - node_filesystem_avail_bytes{fstype=~\"ext[234]|xfs|btrfs|zfs\"} / node_filesystem_size_bytes{fstype=~\"ext[234]|xfs|btrfs|zfs\"}) * 100) and on(instance, device, mountpoint, fstype) node_filesystem_readonly == 0 and on(instance, device, mountpoint, fstype) node_filesystem_size_bytes > 1e9)",
           "legendFormat": "Disk %",
           "refId": "A"
         }
