@@ -30,7 +30,7 @@ stages:
     displayName: Build and test
     jobs:
       - job: Test
-        displayName: Lint and unit tests (Python $(pythonVersion))
+        displayName: Lint and unit tests
         timeoutInMinutes: 10
         strategy:
           matrix:
