@@ -40,6 +40,8 @@ cp .env.example .env          # then set GRAFANA_ADMIN_PASSWORD to something str
 docker compose up -d
 ```
 
+On Docker Desktop (macOS or Windows) the host metrics describe the Docker virtual machine, not the laptop itself. On a Linux server they describe the server.
+
 Open (bound to localhost only):
 - Grafana: http://localhost:3000 (dashboards are in the **Monitoring** folder)
 - Prometheus: http://localhost:9090
